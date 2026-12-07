@@ -1,0 +1,17 @@
+Use a graph object to inherently organize notes
+
+print status
+read status
+notes
+citation network
+visNetwork or somethings?
+Shiny app and local links to open the document - and scanned annotated document
+
+And to visualize the first (and more?) neignbors of the papers with links...
+
+Local consolidated notes ....
+
+Links from the visNetwork to Rmd and pdfs of
+notes, and the actual paper, if download status
+downloaded, maybe space to upload scans of
+hand annotated papers
