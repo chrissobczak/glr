@@ -5,7 +5,7 @@ Authors@R:
     person("Chris", "Sobczak", email = "chris@sobczak.family", role = c("aut", "cre"), comment = c(ORCID = "0009-0003-3398-2792"))
 Description: This is a tool to organize and guide your literature review using a graph to encode the state of your review. Vertices are papers with attributes like read and print status, categories and notes and edges are citations connecting papers.
 License: GPL (>= 3)
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests: 
@@ -13,8 +13,7 @@ Suggests:
 Config/testthat/edition: 3
 Imports: 
     cli,
+    data.table,
     httr2,
     igraph,
-    readr,
-    rlang,
-    tibble
+    rlang
