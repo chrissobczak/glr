@@ -16,4 +16,6 @@ Imports:
     data.table,
     httr2,
     igraph,
-    rlang
+    openalexR,
+    rlang,
+    visNetwork

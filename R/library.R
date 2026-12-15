@@ -10,7 +10,7 @@ glr_init <- function(path){
 		cli::cli_abort("{.path {path}} already exists and is not empty.")
 	}
 
-	for(d in c("pdfs", "supp", "scans", "notes" "bib")){
+	for(d in c("pdfs", "supp", "scans", "notes", "bib")){
 		dir.create(file.path(path, d), recursive = TRUE, showWarnings = FALSE)
 	}
 
@@ -28,7 +28,10 @@ glr_init <- function(path){
 #'
 #' @export
 glr_open <- function(path = '.'){
-	files <- file.path(path, c("papers.csv", "edges.csv"))
+	files <- c(
+		papers = file.path(path, "papers.csv"),
+		edges = file.path(path, "edges.csv")
+	)
 
 	if(!all(file.exists(files))){
 		cli::cli_abort("{.path {path}} is not a glr library (missing papers.csv or edges.csv).")
@@ -36,8 +39,8 @@ glr_open <- function(path = '.'){
 
 	new_glr_library(
 		path,
-		read_table('papers.csv', papers_proto()),
-		read_table('edges.csv', edges_proto())
+		read_table(files[["papers"]], papers_proto()),
+		read_table(files[["edges"]], edges_proto())
 	)
 }
 
