@@ -124,4 +124,13 @@ read_table <- function(file, proto){
 		)
 	}
 
+	data.table::setcolorder(dt, names(proto))
+	return(dt)
+}
+
+# Write to a temp file then rename
+write_table <- function(dt, file){
+	tmp <- paste0(file, ".tmp")
+	data.table::fwrite(x = dt, file = tmp)
+	file.rename(tmp, file)
 }
