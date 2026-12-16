@@ -131,7 +131,12 @@ glr_view <- function(lib, frontier_n = 50L){
 
 	# visIgraphLayout() computes positions once in R instead of a physics
 	# simulation in the browser, which is much faster for large graphs
-	widget <- visNetwork::visNetwork(nodes = nodes, edges = edges)
+	widget <- visNetwork::visNetwork(
+		nodes = nodes,
+		edges = edges,
+		width = "100%",
+		height = "95vh"
+	)
 	widget <- visNetwork::visIgraphLayout(graph = widget)
 	visNetwork::visOptions(graph = widget, highlightNearest = TRUE)
 }
