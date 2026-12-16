@@ -8,18 +8,29 @@
 \description{
 Papers are vertices with reading-state attributes and citations are edges.
 }
+\section{Library layout}{
+
+\itemize{
+\item \code{library.bib}: the source of truth. The \code{library.bib} file is a master
+BibTeX file that defined the set of papers included in your library.
+OpenAlex IDs are added to the entries to link DOI to OpenAlex and
+retrieve cited and citing works.
+\item \code{status.csv}: reading state, one row per key.
+\item \verb{cache/}: OpenAlex data for library and tangent papers. Safe to delete
+because it can be regenerated with the package \code{\link[=glr_sync]{glr_sync()}}
+rebuilds it.
+\item \verb{pdfs/<key>.pdf}, \verb{supp/<key>/}, \verb{scans/<key>.pdf}, \verb{notes/<key>.md}.
+}
+}
+
 \section{Workflow}{
 
 \enumerate{
-\item \code{\link[=glr_init]{glr_init()}} creates a library directory.
-\item \code{\link[=glr_open]{glr_open()}} loads it.
-\item \code{\link[=glr_write]{glr_write()}} saves changes.
+\item \code{\link[=glr_init]{glr_init()}} creates (or completes) a library directory'; \code{\link[=glr_open]{glr_open()}} loads it.
+\item Add papers by editing \code{library.bib} and running \code{\link[=glr_sync]{glr_sync()}}.
+\item \code{\link[=glr_set]{glr_set()}} records reading state.
+\item \code{\link[=glr_view]{glr_view()}} show what to read next.
 }
-}
-
-\section{Library layout}{
-
-\code{papers.csv}, \code{edges.csv}, \verb{bib/}, \verb{pdfs/}, \verb{supp/}, \verb{scans/}, \verb{notes/}, with files names by OpenAlex ID.
 }
 
 \author{

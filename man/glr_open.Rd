@@ -2,17 +2,19 @@
 % Please edit documentation in R/library.R
 \name{glr_open}
 \alias{glr_open}
-\title{Open an existing literature review library}
+\title{Open a library}
 \usage{
 glr_open(path = ".")
 }
 \arguments{
 \item{path}{Character; the library directory
-(defaults to the current working directory)}
+(defaults to the current working directory).}
 }
 \value{
 A \code{glr_library} object.
 }
 \description{
-Open an existing literature review library
+Reads \code{library.bib}, \code{status.csv} and \verb{cache/}, then reports
+problems with \code{\link[=glr_check]{glr_check()}}. Entries without a status row get
+default reading state, saved to \code{status.csv}.
 }

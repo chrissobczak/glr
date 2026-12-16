@@ -9,7 +9,8 @@ Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests: 
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    withr
 Config/testthat/edition: 3
 Imports: 
     cli,
@@ -17,5 +18,6 @@ Imports:
     httr2,
     igraph,
     openalexR,
+    rbibutils,
     rlang,
     visNetwork

@@ -2,16 +2,18 @@
 % Please edit documentation in R/library.R
 \name{glr_init}
 \alias{glr_init}
-\title{Create a new literature review library (project)}
+\title{Create or complete a library directory}
 \usage{
 glr_init(path)
 }
 \arguments{
-\item{path}{Character; directory to create.}
+\item{path}{Character; the library directory.}
 }
 \value{
 A \code{glr_library} object, invisibly.
 }
 \description{
-Create a new literature review library (project)
+Creates whatever is missing from the layout and never overwrites
+existing files, so it is safe on a filder that already has a
+\code{library.bib} and PDFs.
 }
