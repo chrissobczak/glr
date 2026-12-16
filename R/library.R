@@ -33,6 +33,7 @@ glr_init <- function(path){
 #'
 #' @export
 glr_open <- function(path = '.'){
+	path <- normalizePath(path, mustWork = FALSE)
 	bib <- file.path(path, "library.bib")
 	if(!file.exists(bib)){
 		cli::cli_abort("{.path {path}} is not a glr library (no {.file library.bib}). Create one by writing a {.file library.bib} file and running {.fn glr_init}.")
@@ -40,7 +41,7 @@ glr_open <- function(path = '.'){
 
 	lib <- structure(
 		list(
-			path = normalizePath(path),
+			path = path,
 			entries = read_library_bib(bib),
 			status = read_table(file.path(path, "status.csv"), status_proto()),
 			works = read_table(file.path(path, "cache", "works.csv"), works_proto()),
