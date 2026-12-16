@@ -92,34 +92,53 @@ glr_frontier <- function(lib, n = 20L){
 #' View the library as an interactive network
 #'
 #' Opens in your browser. Library papers are labelled by key and coloured by
-#' read status; the top `frontier_n` frontier papers are grey.
+#' read status. The `frontier_n` papers outside the library that are cited by
+#' the most shown library papers are grey.
 #'
 #' @param lib A `glr_library`.
+#' @param tags Regular expression (Perl syntax); show only library papers whose
+#' 	tags match, and the frontier of those papers. `NULL` shows all. Papers
+#' 	without tags never match. Use `"(?i)gwas"` to ignore case.
 #' @param frontier_n Integer; how many frontier papers to show.
 #'
 #' @return A visNetwork htmlwidget.
 #'
 #' @export
-glr_view <- function(lib, frontier_n = 50L){
-	vertices <- library_vertices(lib)
-	shown <- c(
-		vertices$id[vertices$in_library],
-		glr_frontier(lib, n = frontier_n)$id
-	)
-	vertices <- vertices[vertices$id %chin% shown]
-	edges <- library_edges(lib, vertices)
-	set(x = edges, j = "arrows", value = "to")   # edges is a new table, the cache is untouched
+glr_view <- function(lib, tags = NULL, frontier_n = 50L){
+vertices <- library_vertices(lib)
+        all_library <- vertices$id[vertices$in_library]
 
-	colours <- c(
-		unread = "#e15759",
-		skimmed = "#f28e2b",
-		read = "#59a14f",
-		frontier = "#bab0ac"
-	)
-	status <- fifelse(vertices$in_library, vertices$read_status, "frontier")
-	surname <- sub(".* ", "", sub(";.*", "", vertices$authors))
+        # Library papers to show; grepl() is FALSE for papers with no tags (NA)
+        keep <- vertices$in_library
+        if(!is.null(tags)){
+                keep <- keep & grepl(pattern = tags, x = vertices$tags, perl = TRUE)
+                if(!any(keep)){
+                        cli::cli_abort("No library papers have tags matching {.val {tags}}.")
+                }
+        }
+        library_ids <- vertices$id[keep]
 
-	 # Tooltip link: the DOI if there is one, else the bib entry's url, else nothing
+        # Papers outside the library, ranked by how many shown papers cite them
+        all_edges <- library_edges(lib, vertices)
+        out <- all_edges[all_edges$from %chin% library_ids & !(all_edges$to %chin% all_library)]
+        counts <- out[, .N, by = "to"]
+        setorderv(x = counts, cols = "N", order = -1L)
+
+        shown <- c(library_ids, counts$to[seq_len(min(frontier_n, nrow(counts)))])
+        vertices <- vertices[vertices$id %chin% shown]
+        edges <- library_edges(lib, vertices)
+        set(x = edges, j = "arrows", value = "to")   # edges is a new table, the cache is untouched
+
+        colours <- c(
+                unread = "#e15759",
+                skimmed = "#f28e2b",
+                read = "#59a14f",
+                frontier = "#bab0ac"
+        )
+        status <- fifelse(vertices$in_library, vertices$read_status, "frontier")
+        surname <- sub(".* ", "", sub(";.*", "", vertices$authors))
+
+        # Tooltip link: the DOI if there is one, else the bib entry's url, else nothing
         href <- fifelse(is.na(vertices$doi), vertices$url, paste0("https://doi.org/", vertices$doi))
         link_text <- fifelse(is.na(vertices$doi), vertices$url, paste0("doi:", vertices$doi))
         link <- fifelse(

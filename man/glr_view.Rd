@@ -4,10 +4,14 @@
 \alias{glr_view}
 \title{View the library as an interactive network}
 \usage{
-glr_view(lib, frontier_n = 50L)
+glr_view(lib, tags = NULL, frontier_n = 50L)
 }
 \arguments{
 \item{lib}{A \code{glr_library}.}
+
+\item{tags}{Regular expression (Perl syntax); show only library papers whose
+tags match, and the frontier of those papers. \code{NULL} shows all. Papers
+without tags never match. Use \code{"(?i)gwas"} to ignore case.}
 
 \item{frontier_n}{Integer; how many frontier papers to show.}
 }
@@ -16,5 +20,6 @@ A visNetwork htmlwidget.
 }
 \description{
 Opens in your browser. Library papers are labelled by key and coloured by
-read status; the top \code{frontier_n} frontier papers are grey.
+read status. The \code{frontier_n} papers outside the library that are cited by
+the most shown library papers are grey.
 }
