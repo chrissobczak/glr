@@ -222,14 +222,15 @@ resolve_openalex <- function(lib){
 ensure_status <- function(lib){
 	missing <- setdiff(lib$entries$key, lib$status$key)
 	if(length(missing)){
-		new <- data.table(
+		n <- length(missing)
+		new <- setDT(list(
 			key = missing,
-			print_status = "unprinted",
-			read_status = "unread",
-			priority = NA_integer_,
-			tags = NA_character_,
-			added = as.IDate(Sys.Date())
-		)
+			read_status = rep("unread", n),
+			print_status = rep("unprinted", n),
+			priority = rep(NA_integer_, n),
+			tags = rep(NA_character_, n),
+			added = rep(as.IDate(Sys.Date()), n)
+		))
 		lib$status <- rbindlist(list(lib$status, new), use.names = TRUE)
 		write_status(lib)
 	}

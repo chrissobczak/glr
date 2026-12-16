@@ -1,4 +1,4 @@
-fake_work <- function(id, refs = character()){
+fake_work <- function(id, doi, refs = character()){
 	list(
 		id = paste0("https://openalex.org/", id),
 		doi = if(!is.null(doi)) paste0("https://doi.org/", doi),
