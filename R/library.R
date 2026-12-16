@@ -70,11 +70,6 @@ glr_open <- function(path = '.'){
 glr_check <- function(lib){
 	keys <- lib$entries$key
 
-	dup <- unique(keys[duplicated(keys)])
-	if(length(dup)){
-		cli::cli_abort("Duplicate keys in {.file library.bib}: {dup}")
-	}
-
 	unsafe <- keys[!grepl("^[A-Za-z0-9_.:-]+$", keys)]
 	if(length(unsafe)){
 		cli::cli_warn("Keys that aren't safe as file names: {unsafe}")
@@ -108,9 +103,9 @@ glr_check <- function(lib){
 	}
 
 	oa <- resolve_openalex(lib)
-	unsynced <- keys[(is.na(oa) & !is.na(lib$entries$doi)) | (!is.na(oa) & !(oa %chin% lib$works$id))]
+	unsynced <- keys[!is.na(oa) & !(oa %chin% lib$works$id)]
 	if(length(unsynced)){
-		cli::cli_inform("No OpenAlex data for: {unsynced}. Run {.fn glr_sync}.")
+		cli::cli_inform("No cached OpenAlex data for: {unsynced}. Run {.fn glr_sync}.")
 	}
 
 	no_pdf <- keys[!has_pdf(lib)]
@@ -168,7 +163,8 @@ read_library_bib <- function(file){
 			FUN = function(e){
 				gsub("[{}]", "", e[[name]] %||% NA_character_)
 			},
-			FUN.VALUE = character(1L)
+			FUN.VALUE = character(1L),
+			USE.NAMES = FALSE
 		)
 	}
 	authors <- vapply(
@@ -187,7 +183,8 @@ read_library_bib <- function(file){
 				)
 			)
 		},
-		FUN.VALUE = character(1L)
+		FUN.VALUE = character(1L),
+		USE.NAMES = FALSE
 	)
 
 	# setDT(list(...)), not data.table(...): data.table(key = x) treats `key`

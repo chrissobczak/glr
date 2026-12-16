@@ -5,6 +5,7 @@ library_vertices <- function(lib){
 
 	library_rows <- data.table(
 		id = lib$entries$key,
+		doi = lib$entries$doi,
 		openalex = oa,
 		title = lib$entries$title,
 		authors = lib$entries$authors,
@@ -20,6 +21,7 @@ library_vertices <- function(lib){
 	frontier <- lib$works[!(lib$works$id %chin% oa)]
 	frontier_rows <- data.table(
 		id = frontier$id,
+		doi = frontier$doi,
 		openalex = frontier$id,
 		title = frontier$title,
 		authors = frontier$authors,
