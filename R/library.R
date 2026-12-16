@@ -203,7 +203,8 @@ read_library_bib <- function(file){
 			authors = authors,
 			year = field("year"),
 			doi = tolower(sub("^https?://(dx\\.)?doi\\.org/", "", field("doi"))),
-			openalex = openalex_short_id(field("openalex"))
+			openalex = openalex_short_id(field("openalex")),
+			url = field("url")
 		)
 	)
 }
@@ -257,7 +258,8 @@ entries_proto <- function(){
 		authors = character(),
 		year = character(),
 		doi = character(),
-		openalex = character()
+		openalex = character(),
+		url = character()
 	))
 }
 

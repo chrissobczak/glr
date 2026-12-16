@@ -6,6 +6,7 @@ library_vertices <- function(lib){
 	library_rows <- data.table(
 		id = lib$entries$key,
 		doi = lib$entries$doi,
+		url = lib$entries$url,
 		openalex = oa,
 		title = lib$entries$title,
 		authors = lib$entries$authors,
@@ -118,25 +119,35 @@ glr_view <- function(lib, frontier_n = 50L){
 	status <- fifelse(vertices$in_library, vertices$read_status, "frontier")
 	surname <- sub(".* ", "", sub(";.*", "", vertices$authors))
 
-	nodes <- data.table(
-		id = vertices$id,
-		label = fifelse(
-			vertices$in_library,
-			vertices$id,
-			paste(surname, vertices$year)
-		),
-		title = paste0("<b>", vertices$title, "</b><br>", vertices$authors),   # hover tooltip
-		color = unname(colours[status])
-	)
+	 # Tooltip link: the DOI if there is one, else the bib entry's url, else nothing
+        href <- fifelse(is.na(vertices$doi), vertices$url, paste0("https://doi.org/", vertices$doi))
+        link_text <- fifelse(is.na(vertices$doi), vertices$url, paste0("doi:", vertices$doi))
+        link <- fifelse(
+                is.na(href),
+                "",
+                paste0('<br><a href="', href, '" target="_blank">', link_text, '</a>')
+        )
 
-	# visIgraphLayout() computes positions once in R instead of a physics
-	# simulation in the browser, which is much faster for large graphs
-	widget <- visNetwork::visNetwork(
-		nodes = nodes,
-		edges = edges,
-		width = "100%",
-		height = "95vh"
-	)
-	widget <- visNetwork::visIgraphLayout(graph = widget)
-	visNetwork::visOptions(graph = widget, highlightNearest = TRUE)
+        nodes <- data.table(
+                id = vertices$id,
+                label = fifelse(
+                        vertices$in_library,
+                        vertices$id,
+                        paste(surname, vertices$year)
+                ),
+                title = paste0("<b>", vertices$title, "</b><br>", vertices$authors, link),   # hover tooltip
+                color = unname(colours[status])
+        )
+
+        # visIgraphLayout() computes positions once in R instead of a physics
+        # simulation in the browser, which is much faster for large graphs
+        widget <- visNetwork::visNetwork(
+                nodes = nodes,
+                edges = edges,
+                width = "100%",
+                height = "95vh"
+        )
+        widget <- visNetwork::visIgraphLayout(graph = widget)
+        widget <- visNetwork::visOptions(graph = widget, highlightNearest = TRUE)
+        visNetwork::visInteraction(graph = widget, tooltipStay = 1000)   # ms the tooltip stays after leaving the node
 }
