@@ -13,8 +13,9 @@ glr_check(lib)
 \code{lib}, invisibly.
 }
 \description{
-Errors on duplicate keys. Warns about keys that aren't safe as file names,
-and about status rows and files whose key isn't in \code{library.bib}
-(usually a renamed or removed entry). Lists entries with no OpenAlex data
-yet.
+Warns about keys that aren't safe as file names, and about status rows and
+files whose key isn't in \code{library.bib} (usually a renamed or removed entry).
+Lists entries with no \code{openalex} field, entries with no cached OpenAlex
+data, and entries with no PDF. Duplicate keys are an error, raised when
+\code{library.bib} is read.
 }

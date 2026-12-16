@@ -12,25 +12,17 @@
 #' @export
 glr_sync <- function(lib){
 	oa <- resolve_openalex(lib)
-	need_id <- unique(oa[!is.na(oa) & !(oa %chin% lib$works$id)])
-	need_doi <- lib$entries$doi[is.na(oa) & !is.na(lib$entries$doi)]
-	lib <- cache_add(lib, openalex_fetch(openalex = need_id, doi = need_doi))
+	lib <- cache_add(lib, openalex_fetch(openalex = setdiff(oa[!is.na(oa)], lib$works$id)))
 
-	oa <- resolve_openalex(lib)
-
-	not_found <- lib$entries$key[is.na(oa) & !is.na(lib$entries$doi)]
-	if(length(not_found)){
-		cli::cli_inform("Not found in OpenAlex by DOI: {not_found}. Add an {.field openalex} field if you know the ID.")
+	# OpenAlex sometimes merges duplicate works, so an old ID can come back under a new one
+	missing <- !is.na(oa) & !(oa %chin% lib$works$id)
+	if(any(missing)){
+		cli::cli_warn("OpenAlex returned nothing for the {.field openalex} field of: {lib$entries$key[missing]}. Check the IDs.")
 	}
 
 	# Papers that library papers cite become frontier papers
 	cited <- lib$edges$to[lib$edges$from %chin% oa]
-	lib <- cache_add(
-		lib,
-		openalex_fetch(
-			openalex = setdiff(unique(cited), lib$works$id)
-		)
-	)
+	lib <- cache_add(lib, openalex_fetch(openalex = setdiff(cited, lib$works$id)))
 
 	write_cache(lib)
 	invisible(lib)

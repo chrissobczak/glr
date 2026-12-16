@@ -1,6 +1,7 @@
 fake_work <- function(id, refs = character()){
 	list(
 		id = paste0("https://openalex.org/", id),
+		doi = if(!is.null(doi)) paste0("https://doi.org/", doi),
 		display_name = paste("Ode to Charles the Cat", id),
 		publication_year = 2000L,
 		authorships = list(list(author = list(display_name = "Charles Sobczak"))),

@@ -14,6 +14,6 @@ A \code{glr_library} object, invisibly.
 }
 \description{
 Creates whatever is missing from the layout and never overwrites
-existing files, so it is safe on a filder that already has a
+existing files, so it is safe on a folder that already has a
 \code{library.bib} and PDFs.
 }

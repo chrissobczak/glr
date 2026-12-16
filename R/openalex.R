@@ -9,10 +9,7 @@ openalex_fields <- function(){
 		"display_name",
 		"publication_year",
 		"authorships",
-		"referenced_works",
-		"type",			# bib entry type
-		"primary_location",	# journal / venue name
-		"biblio"		# volume, issue, pages
+		"referenced_works"
 	)
 }
 
@@ -21,25 +18,6 @@ openalex_short_id <- function(x){
 		pattern = "^https://openalex.org/",
 		replacement = "",
 		x = x
-	)
-}
-
-# Split user input into OpenAlex IDs and DOIs
-openalex_classify <- function(x){
-	is_openalex <- grepl(pattern = "^(https://openalex\\.org/)?W\\d+$", x = x)
-	is_doi <- grepl(pattern = "^(https?://(dx\\.)?doi\\.org/)?10\\.", x = x)
-
-	unknown <- x[!is_openalex & !is_doi]
-	if(length(unknown)){
-		cli::cli_abort("Not an OpenAlex ID or DOI: {unknown}")
-	}
-
-	list(
-		openalex = openalex_short_id(x[is_openalex]),
-		doi = sub(
-			pattern = "^https?://(dx\\.)?doi\\.org/",
-			replacement = "", x = x[is_doi]
-		)
 	)
 }
 
@@ -123,24 +101,6 @@ openalex_edges <- function(works){
 					to = cited
 				)
 			}
-		)
-	)
-}
-
-# Fetch works for user input (DOIs and or OpenAlex IDs)
-openalex_fetch_input <- function(x){
-	input <- openalex_classify(x)
-	openalex_fetch(openalex = input$openalex, doi = input$doi)
-}
-
-# Short OpenAlex IDs of a list of records
-openalex_work_ids <- function(works){
-	openalex_short_id(
-		vapply(
-			X = works,
-			FUN = `[[`,
-			FUN.VALUE = character(1L),
-			"id"
 		)
 	)
 }

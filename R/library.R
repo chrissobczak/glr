@@ -1,7 +1,7 @@
 #' Create or complete a library directory
 #'
 #' Creates whatever is missing from the layout and never overwrites
-#' existing files, so it is safe on a filder that already has a
+#' existing files, so it is safe on a folder that already has a
 #' `library.bib` and PDFs.
 #'
 #' @param path Character; the library directory.
@@ -35,7 +35,7 @@ glr_init <- function(path){
 glr_open <- function(path = '.'){
 	bib <- file.path(path, "library.bib")
 	if(!file.exists(bib)){
-		cli::cli_abort("{.path {path}} is not a glr library (no {.file library.bib}). Create one with by writing a {.file library.bib} file and running {.fn glr_init}.")
+		cli::cli_abort("{.path {path}} is not a glr library (no {.file library.bib}). Create one by writing a {.file library.bib} file and running {.fn glr_init}.")
 	}
 
 	lib <- structure(
@@ -49,17 +49,18 @@ glr_open <- function(path = '.'){
 		class = "glr_library"
 	)
 
-	lib <- ensure_status(bib)
+	lib <- ensure_status(lib)
 	glr_check(lib)
 	return(lib)
 }
 
 #' Check a library for problems
 #'
-#' Errors on duplicate keys. Warns about keys that aren't safe as file names,
-#' and about status rows and files whose key isn't in `library.bib`
-#' (usually a renamed or removed entry). Lists entries with no OpenAlex data
-#' yet.
+#' Warns about keys that aren't safe as file names, and about status rows and
+#' files whose key isn't in `library.bib` (usually a renamed or removed entry).
+#' Lists entries with no `openalex` field, entries with no cached OpenAlex
+#' data, and entries with no PDF. Duplicate keys are an error, raised when
+#' `library.bib` is read.
 #'
 #' @param lib A `glr_library`.
 #'
@@ -84,10 +85,6 @@ glr_check <- function(lib){
 		cli::cli_warn("Status rows with no entry in {.file library.bib} (renamed or removed?): {orphan_status}")
 	}
 
-	if(any(is.na(lib$entries$openalex))){
-		cli::cli_inform("Library entries without an OpenAlex ID value: {lib$entries$key[which(is.na(lib$entries$openalex))]}")
-	}
-
 	# Files are named <key>.<ext>; supp/ holds one folder per key
 	for(d in c("pdfs", "scans", "notes", "supp")){
 		files <- list.files(file.path(lib$path, d))
@@ -96,11 +93,18 @@ glr_check <- function(lib){
 		}else{
 			sub("\\.[^.]*$", "", files)
 		}
-
 		orphans <- files[!(file_keys %chin% keys)]
 		if(length(orphans)){
-			cli::cli_warn("Files in {.path {d}/} with no matching key: {orphans}")
+			cli::cli_warn("Files in {.path {d}/} with no entry in {.file library.bib}: {orphans}")
 		}
+	}
+
+	unlinked <- keys[is.na(lib$entries$openalex)]
+	if(length(unlinked)){
+		cli::cli_inform(c(
+			"No {.field openalex} field: {unlinked}",
+			"i" = "Run {.fn glr_link} to look them up by DOI, or add {.code openalex = {{none}}} to entries that aren't in OpenAlex."
+		))
 	}
 
 	oa <- resolve_openalex(lib)
@@ -108,6 +112,12 @@ glr_check <- function(lib){
 	if(length(unsynced)){
 		cli::cli_inform("No OpenAlex data for: {unsynced}. Run {.fn glr_sync}.")
 	}
+
+	no_pdf <- keys[!has_pdf(lib)]
+	if(length(no_pdf)){
+		cli::cli_inform("No PDF in {.path pdfs/} for: {no_pdf}")
+	}
+
 	invisible(lib)
 }
 
@@ -116,8 +126,19 @@ print.glr_library <- function(x, ...){
 	oa <- resolve_openalex(x)
 	n_frontier <- sum(!(x$works$id %chin% oa))
 	cli::cli_text("<glr_library> {.path {x$path}}")
-	cli::cli_text("{nrow(x$entries)} paper{?s} in library ({sum(oa %chin% x$works$id)} with OpenAlex data), {n_frontier} frontier paper{?s}")
+	cli::cli_text("{nrow(x$entries)} paper{?s} in library ({sum(oa %chin% x$works$id)} with OpenAlex data, {sum(has_pdf(x))} with PDFs), {n_frontier} frontier paper{?s}")
 	invisible(x)
+}
+
+# Whether each entry has pdfs/<key>.pdf
+has_pdf <- function(lib){
+	file.exists(
+		file.path(
+			lib$path,
+			"pdfs",
+			paste0(lib$entries$key, ".pdf")
+		)
+	)
 }
 
 # The one place library.bib is parsed. Returns one row per entry; title and
@@ -126,11 +147,21 @@ read_library_bib <- function(file){
 	if(!file.size(file)){
 		return(entries_proto())
 	}
+
+	# rbibutils silently renames duplicate keys (Key -> Keya, Keyb),
+	# so look for duplicates in the raw text first
+	raw_keys <- bib_line_keys(readLines(file, encoding = "UTF-8", warn = FALSE))
+	dup <- unique(raw_keys[!is.na(raw_keys) & duplicated(raw_keys)])
+	if(length(dup)){
+		cli::cli_abort("Duplicate keys in {.file library.bib}: {dup}")
+	}
+
 	entries <- unclass(rbibutils::readBib(file, direct = TRUE))
 	if(!length(entries)){
 		return(entries_proto())
 	}
 
+	# entries is a list named by key, so USE.NAMES = FALSE keeps columns unnamed
 	field <- function(name){
 		vapply(
 			X = entries,
@@ -159,32 +190,31 @@ read_library_bib <- function(file){
 		FUN.VALUE = character(1L)
 	)
 
-	data.table(
-		key = vapply(
-			X = entries,
-			FUN = attr,
-			FUN.VALUE = character(1L),
-			"key"
-		),
-		title = field("title"),
-		authors = authors,
-		year = field("year"),
-		doi = tolower(
-			sub(
-				"^https?://(dx\\.)?doi\\.org/",
-				"",
-				field("doi")
-			)
-		),
-		openalex = openalex_short_id(field("openalex"))
-        )
+	# setDT(list(...)), not data.table(...): data.table(key = x) treats `key`
+	# as its sort-key argument instead of a column
+	setDT(
+		list(
+			key = vapply(
+				X = entries,
+				FUN = attr,
+				FUN.VALUE = character(1L),
+				"key",
+				USE.NAMES = FALSE
+			),
+			title = field("title"),
+			authors = authors,
+			year = field("year"),
+			doi = tolower(sub("^https?://(dx\\.)?doi\\.org/", "", field("doi"))),
+			openalex = openalex_short_id(field("openalex"))
+		)
+	)
 }
 
 # Each entry's OpenAlex ID: its openalex field, else its DOI matched in the cache
 resolve_openalex <- function(lib){
-	by_doi <- lib$works$id[chmatch(lib$entries$doi, tolower(lib$works$doi))]
-	by_doi[is.na(lib$entries$doi)] <- NA_character_   # stop NA DOIs matching NA DOIs
-	fifelse(is.na(lib$entries$openalex), by_doi, lib$entries$openalex)
+	oa <- lib$entries$openalex
+	oa[tolower(oa) %chin% "none"] <- NA_character_
+	return(oa)
 }
 
 # Give every entry a status row (defaults, added today) and save if any were added.
@@ -222,25 +252,25 @@ write_cache <- function(lib){
 # Prototypes define the table schemas. They are functions, not package-level
 # constants, because data.table modifies in place and would mutate a shared one.
 entries_proto <- function(){
-	data.table(
+	setDT(list(
 		key = character(),
 		title = character(),
 		authors = character(),
 		year = character(),
 		doi = character(),
 		openalex = character()
-	)
+	))
 }
 
 status_proto <- function(){
-	data.table(
+	setDT(list(
 		key = character(),
 		read_status = character(),
 		print_status = character(),
 		priority = integer(),
 		tags = character(),
 		added = as.IDate(character())
-	)
+	))
 }
 
 works_proto <- function(){

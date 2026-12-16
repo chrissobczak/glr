@@ -14,7 +14,9 @@ Papers are vertices with reading-state attributes and citations are edges.
 \item \code{library.bib}: the source of truth. The \code{library.bib} file is a master
 BibTeX file that defined the set of papers included in your library.
 OpenAlex IDs are added to the entries to link DOI to OpenAlex and
-retrieve cited and citing works.
+retrieve cited and citing works. An entry's \code{openalex = {W...}} field
+links it to OpenAlex; \code{openalex = {none}} marks a paper known to be
+absent from OpenAlex.
 \item \code{status.csv}: reading state, one row per key.
 \item \verb{cache/}: OpenAlex data for library and tangent papers. Safe to delete
 because it can be regenerated with the package \code{\link[=glr_sync]{glr_sync()}}

@@ -5,6 +5,7 @@ export(glr_check)
 export(glr_frontier)
 export(glr_graph)
 export(glr_init)
+export(glr_link)
 export(glr_open)
 export(glr_set)
 export(glr_sync)
@@ -20,6 +21,7 @@ importFrom(data.table,
   fwrite,
   rbindlist,
   set,
+  setDT,
   setcolorder,
   setorderv
 )

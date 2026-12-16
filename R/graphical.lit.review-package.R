@@ -6,7 +6,9 @@
 #' * `library.bib`: the source of truth. The `library.bib` file is a master
 #' 	BibTeX file that defined the set of papers included in your library.
 #' 	OpenAlex IDs are added to the entries to link DOI to OpenAlex and
-#' 	retrieve cited and citing works.
+#' 	retrieve cited and citing works. An entry's `openalex = {W...}` field
+#' 	links it to OpenAlex; `openalex = {none}` marks a paper known to be
+#' 	absent from OpenAlex.
 #' * `status.csv`: reading state, one row per key.
 #' * `cache/`: OpenAlex data for library and tangent papers. Safe to delete
 #' 	because it can be regenerated with the package [glr_sync()]
@@ -21,7 +23,7 @@
 "_PACKAGE"
 
 ## usethis namespace: start
-#' @importFrom data.table .N %chin% as.IDate chmatch data.table fifelse fread fwrite rbindlist set setcolorder setorderv
+#' @importFrom data.table .N %chin% as.IDate chmatch data.table fifelse fread fwrite rbindlist set setDT setcolorder setorderv
 #' @importFrom rlang abort %||%
 ## usethis namespace: end
 
