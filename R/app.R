@@ -94,7 +94,7 @@ paper_panel <- function(p, notes_dir){
         shiny::tagList(
                 tags$h4(p$title),
                 tags$p(gsub("; ", ", ", p$authors)),
-                tags$p(tags$em(paste(p$year, "·", kind[[p$kind]]))),
+                tags$p(tags$em(paste(p$year, "\n", kind[[p$kind]]))),
                 if(p$kind == "library") shiny::tagList(
                         line("Key", p$id),
                         line("Read", p$read_status),
@@ -105,10 +105,11 @@ paper_panel <- function(p, notes_dir){
                 line("Cited by (OpenAlex)", as.character(p$cited_by)),
                 line("Links in this graph", as.character(p$degree)),
                 tags$p(
-                        if(isTRUE(p$has_pdf)) shiny::tagList(link(paste0("pdfs/", p$id, ".pdf"), "PDF"), " · "),
-                        if(has_notes) shiny::tagList(link(paste0("notes/", p$id, ".md"), "Notes"), " · "),
-                        if(!is.na(p$doi)) shiny::tagList(link(paste0("https://doi.org/", p$doi), paste0("doi:", p$doi)), " · "),
-                        if(is.na(p$doi) && !is.na(p$url)) shiny::tagList(link(p$url, "Link"), " · "),
+                        if(isTRUE(p$has_pdf)) shiny::tagList(link(paste0("pdfs/", p$id, ".pdf"), "PDF"), "\n\n"),
+			if(p$kind == "library" && !isTRUE(p$has_pdf)) shiny::tagList(tags$span(style = "color: grey;", "no PDF"), "\n\n"),
+                        if(has_notes) shiny::tagList(link(paste0("notes/", p$id, ".md"), "Notes"), "\n\n"),
+                        if(!is.na(p$doi)) shiny::tagList(link(paste0("https://doi.org/", p$doi), paste0("doi:", p$doi)), "\n\n"),
+                        if(is.na(p$doi) && !is.na(p$url)) shiny::tagList(link(p$url, "Link"), "\n\n"),
                         if(!is.na(p$openalex)) link(paste0("https://openalex.org/", p$openalex), "OpenAlex")
                 )
         )

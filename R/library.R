@@ -60,9 +60,8 @@ glr_open <- function(path = '.'){
 #'
 #' Warns about keys that aren't safe as file names, and about status rows and
 #' files whose key isn't in `library.bib` (usually a renamed or removed entry).
-#' Lists entries with no `openalex` field, entries with no cached OpenAlex
-#' data, and entries with no PDF. Duplicate keys are an error, raised when
-#' `library.bib` is read.
+#' Lists entries with no `openalex` field and entries with no cached OpenAlex
+#' data. Duplicate keys are an error, raised when `library.bib` is read.
 #'
 #' @param lib A `glr_library`.
 #'
@@ -111,11 +110,6 @@ glr_check <- function(lib){
 		cli::cli_inform("Not fetched from OpenAlex yet: {unsynced}. Run {.code lib <- glr_sync_sources(lib)}.")
 	}
 
-	no_pdf <- keys[!has_pdf(lib)]
-	if(length(no_pdf)){
-		cli::cli_inform("No PDF in {.path pdfs/} for: {no_pdf}")
-	}
-
 	invisible(lib)
 }
 
@@ -124,12 +118,15 @@ print.glr_library <- function(x, ...){
 	oa <- resolve_openalex(x)
 	kinds <- library_vertices(x)$kind
 	n_linked <- sum(oa %chin% x$works$id)
-	n_pdf <- sum(has_pdf(x))
+	no_pdf <- x$entries$key[!has_pdf(x)]
 	n_sources <- sum(kinds == "source")
 	n_leading <- sum(kinds == "leading")
 	cli::cli_text("<glr_library> {.path {x$path}}")
-	cli::cli_text("{nrow(x$entries)} paper{?s} in library ({n_linked} with OpenAlex data, {n_pdf} with PDFs)")
+	cli::cli_text("{nrow(x$entries)} paper{?s} in library ({n_linked} with OpenAlex data, {nrow(x$entries) - length(no_pdf)} with PDFs)")
 	cli::cli_text("{n_sources} source{?s} (cited by your library), {n_leading} leading paper{?s} (citing your library)")
+	if(length(no_pdf)){
+		cli::cli_text("{.emph No PDF: {no_pdf}}")
+	}
 	invisible(x)
 }
 

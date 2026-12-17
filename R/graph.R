@@ -215,11 +215,20 @@ view_data <- function(lib, tags = NULL, n_sources = 50L, n_leading = 50L, pdf_ba
         surname <- sub(".* ", "", sub(";.*", "", vertices$authors))
         href <- fifelse(is.na(vertices$doi), vertices$url, paste0("https://doi.org/", vertices$doi))
 
+	# Library papers without a PDF are hollow: white inside
+	status_color <- unname(node_colors()[status])
+	hollow <- is_library & !vertices$has_pdf
+	fill <- fifelse(hollow, "#FFFFFF", status_color)
+
         nodes <- data.table(
                 id = vertices$id,
                 label = fifelse(is_library, vertices$id, paste(surname, vertices$year)),
                 title = paste0("<b>", vertices$title, "</b><br>", surname, " et al. ", vertices$year),   # hover tooltip
-                color = unname(node_colors()[status]),
+		color.background = fill,
+		color.border = status_color,
+		color.highlight.background = fill,
+		color.highlight.border = status_color,
+		borderWidth = fifelse(hollow, 3, 1),
                 value = vertices$degree,   # visNetwork scales node size by value
                 # Read by the double-click handler; "" rather than NA so JavaScript sees "nothing"
                 pdf = fifelse(vertices$has_pdf, paste0(pdf_base, vertices$id, ".pdf"), ""),
