@@ -18,7 +18,7 @@ so you can see where related papers are and help find what to read next.
 
 ``` r
 install.packages("pak")
-pak::pkg_install("csobczak/glr")
+pak::pkg_install("chrissobczak/glr")
 ```
 
 ## Get an OpenAlex API key
