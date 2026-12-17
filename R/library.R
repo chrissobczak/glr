@@ -10,7 +10,7 @@
 #'
 #' @export
 glr_init <- function(path){
-	for(d in c("pdfs", "supp", "scans", "notes", "cache")){
+	for(d in c("pdfs", "supp", "notes", "cache")){
 		dir.create(file.path(path, d), recursive = TRUE, showWarnings = FALSE)
 	}
 	bib <- file.path(path, "library.bib")
@@ -45,7 +45,8 @@ glr_open <- function(path = '.'){
 			entries = read_library_bib(bib),
 			status = read_table(file.path(path, "status.csv"), status_proto()),
 			works = read_table(file.path(path, "cache", "works.csv"), works_proto()),
-			edges = read_table(file.path(path, "cache", "edges.csv"), edges_proto())
+			edges = read_table(file.path(path, "cache", "edges.csv"), edges_proto()),
+			synced = read_table(file.path(path, "cache", "synced.csv"), synced_proto())
 		),
 		class = "glr_library"
 	)
@@ -82,7 +83,7 @@ glr_check <- function(lib){
 	}
 
 	# Files are named <key>.<ext>; supp/ holds one folder per key
-	for(d in c("pdfs", "scans", "notes", "supp")){
+	for(d in c("pdfs", "notes", "supp")){
 		files <- list.files(file.path(lib$path, d))
 		file_keys <- if(d == "supp"){
 			files
@@ -99,14 +100,15 @@ glr_check <- function(lib){
 	if(length(unlinked)){
 		cli::cli_inform(c(
 			"No {.field openalex} field: {unlinked}",
-			"i" = "Run {.fn glr_link} to look them up by DOI, or add {.code openalex = {{none}}} to entries that aren't in OpenAlex."
+			"i" = "Run {.code lib <- glr_link(lib)} to look them up by DOI, or add {.code openalex = {{none}}} to entries that aren't in OpenAlex."
 		))
 	}
 
 	oa <- resolve_openalex(lib)
-	unsynced <- keys[!is.na(oa) & !(oa %chin% lib$works$id)]
+	synced <- lib$synced$id[!is.na(lib$synced$sources)]
+	unsynced <- keys[!is.na(oa) & !(oa %chin% synced)]
 	if(length(unsynced)){
-		cli::cli_inform("No cached OpenAlex data for: {unsynced}. Run {.fn glr_sync}.")
+		cli::cli_inform("Not fetched from OpenAlex yet: {unsynced}. Run {.code lib <- glr_sync_sources(lib)}.")
 	}
 
 	no_pdf <- keys[!has_pdf(lib)]
@@ -120,9 +122,14 @@ glr_check <- function(lib){
 #' @export
 print.glr_library <- function(x, ...){
 	oa <- resolve_openalex(x)
-	n_frontier <- sum(!(x$works$id %chin% oa))
+	kinds <- library_vertices(x)$kind
+	n_linked <- sum(oa %chin% x$works$id)
+	n_pdf <- sum(has_pdf(x))
+	n_sources <- sum(kinds == "source")
+	n_leading <- sum(kinds == "leading")
 	cli::cli_text("<glr_library> {.path {x$path}}")
-	cli::cli_text("{nrow(x$entries)} paper{?s} in library ({sum(oa %chin% x$works$id)} with OpenAlex data, {sum(has_pdf(x))} with PDFs), {n_frontier} frontier paper{?s}")
+	cli::cli_text("{nrow(x$entries)} paper{?s} in library ({n_linked} with OpenAlex data, {n_pdf} with PDFs)")
+	cli::cli_text("{n_sources} source{?s} (cited by your library), {n_leading} leading paper{?s} (citing your library)")
 	invisible(x)
 }
 
@@ -209,7 +216,7 @@ read_library_bib <- function(file){
 	)
 }
 
-# Each entry's OpenAlex ID: its openalex field, else its DOI matched in the cache
+# Each entry's OpenAlex ID; NA when it has no openalex field or it is {none}
 resolve_openalex <- function(lib){
 	oa <- lib$entries$openalex
 	oa[tolower(oa) %chin% "none"] <- NA_character_
@@ -238,7 +245,7 @@ ensure_status <- function(lib){
 
 write_status <- function(lib){
 	write_table(
-		lib$status,
+		lib$status[order(lib$status$key, method = "radix")],
 		file.path(lib$path, "status.csv")
 	)
 }
@@ -247,6 +254,7 @@ write_cache <- function(lib){
 	dir.create(file.path(lib$path, "cache"), showWarnings = FALSE)
 	write_table(lib$works, file.path(lib$path, "cache", "works.csv"))
 	write_table(lib$edges, file.path(lib$path, "cache", "edges.csv"))
+	write_table(lib$synced, file.path(lib$path, "cache", "synced.csv"))
 }
 
 # Prototypes define the table schemas. They are functions, not package-level
@@ -280,12 +288,24 @@ works_proto <- function(){
 		doi = character(),
 		title = character(),
 		authors = character(),
-		year = character()
+		year = character(),
+		cited_by = integer()
 	)
 }
 
 edges_proto <- function(){
 	data.table(from = character(), to = character())
+}
+
+# One row per library paper: when glr_sync_sources() fetched it (with its
+# reference list) and when glr_sync_leading() last searched for works
+# citing it
+synced_proto <- function(){
+	data.table(
+		id = character(),
+		sources = as.IDate(character()),
+		leading = as.IDate(character())
+	)
 }
 
 # Read a CSV with the prototype's column types. A missing file gives an empty table.
@@ -305,7 +325,7 @@ read_table <- function(file, proto){
 	dt <- fread(file, colClasses = types, encoding = "UTF-8")
 
 	if(!setequal(names(dt), names(proto))){
-		cli::cli_abort("{.path {file}} does not have the expected columns.")
+		cli::cli_abort("{.path {file}} does not have the expected columns. If it is in {.path cache/}, delete {.path cache/} and run {.code lib <- glr_sync_sources(lib)} and {.code lib <- glr_sync_leading(lib)}.")
 	}
 	for(j in dates){
 		set(x = dt, j = j, value = as.IDate(dt[[j]]))

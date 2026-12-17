@@ -23,3 +23,7 @@ library(graphical.lit.review)
 ## basic example code
 ```
 
+How to make an OpenAlex account, get API key and set it so this package can use it ...
+
+BibTeX comments and recommendataions , scripts ...
+

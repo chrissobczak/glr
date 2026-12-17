@@ -33,7 +33,7 @@ glr_set <- function(
 		print_status = if(!is.null(print_status)){
 			match.arg(print_status, c("unprinted", "printed"))
 		},
-                priority = if(!is.null(priority)){
+		priority = if(!is.null(priority)){
 			as.integer(priority)
 		},
 		tags = tags

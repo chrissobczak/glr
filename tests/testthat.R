@@ -7,6 +7,6 @@
 # * https://testthat.r-lib.org/articles/special-files.html
 
 library(testthat)
-library(graphical.lit.review)
+library(glr)
 
-test_check("graphical.lit.review")
+test_check("glr")

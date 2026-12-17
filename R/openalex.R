@@ -9,7 +9,8 @@ openalex_fields <- function(){
 		"display_name",
 		"publication_year",
 		"authorships",
-		"referenced_works"
+		"referenced_works",
+		"cited_by_count"
 	)
 }
 
@@ -82,7 +83,8 @@ openalex_work_row <- function(work){
 		doi = if(is.null(work$doi)) NA_character_ else sub("^https://doi.org/", "", work$doi),
 		title = work$display_name %||% NA_character_,
 		authors = paste(author_names, collapse = "; "),
-		year = as.character(work$publication_year %||% NA_character_)
+		year = as.character(work$publication_year %||% NA_character_),
+		cited_by = as.integer(work$cited_by_count %||% NA_integer_)
 	)
 }
 
