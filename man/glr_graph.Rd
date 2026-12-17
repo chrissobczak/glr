@@ -4,17 +4,20 @@
 \alias{glr_graph}
 \title{Build the citation graph}
 \usage{
-glr_graph(lib, frontier = TRUE)
+glr_graph(lib, sources = TRUE, leading = TRUE)
 }
 \arguments{
 \item{lib}{A \code{glr_library}.}
 
-\item{frontier}{Logical; include papers not in the library.}
+\item{sources}{Logical; include works cited by library papers.}
+
+\item{leading}{Logical; include works that cite library papers.}
 }
 \value{
 A directed \code{igraph}, edges pointing from citing paper to cited paper.
-Library papers are named by BibTeX key, frontier papers by OpenAlex ID.
+Library papers are named by BibTeX key, other works by OpenAlex ID; the
+vertex attribute \code{kind} is \code{"library"}, \code{"source"} or \code{"leading"}.
 }
 \description{
-Build the citation graph
+For your own analysis with igraph, e.g. \code{igraph::page_rank()}.
 }

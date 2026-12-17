@@ -4,22 +4,26 @@
 \alias{glr_view}
 \title{View the library as an interactive network}
 \usage{
-glr_view(lib, tags = NULL, frontier_n = 50L)
+glr_view(lib, tags = NULL, n_sources = 50L, n_leading = 50L)
 }
 \arguments{
 \item{lib}{A \code{glr_library}.}
 
 \item{tags}{Regular expression (Perl syntax); show only library papers whose
-tags match, and the frontier of those papers. \code{NULL} shows all. Papers
-without tags never match. Use \code{"(?i)gwas"} to ignore case.}
+tags match, and their sources and leading papers. \code{NULL} shows all.}
 
-\item{frontier_n}{Integer; how many frontier papers to show.}
+\item{n_sources}{Integer; how many sources to show, those cited by the most
+shown library papers.}
+
+\item{n_leading}{Integer; how many leading papers to show, those citing the
+most shown library papers (needs \code{\link[=glr_sync_leading]{glr_sync_leading()}}).}
 }
 \value{
 A visNetwork htmlwidget.
 }
 \description{
-Opens in your browser. Library papers are labelled by key and coloured by
-read status. The \code{frontier_n} papers outside the library that are cited by
-the most shown library papers are grey.
+Opens as a browser tab. Library papers are labelled by key and coloured by
+read status; sources (works your library cites) are grey and leading papers
+(works citing your library) are blue. Node size is degree in the shown graph.
+Double-click a node to open its PDF, or its DOI if there is no PDF.
 }
