@@ -37,6 +37,9 @@ glr_sync_sources <- function(lib){
 			keys <- lib$entries$key[resolve_openalex(lib) %chin% missing]
 			cli::cli_warn("OpenAlex returned nothing for the {.field openalex} field of: {keys}. Check the IDs or manually enter {.code openalex = {none}}.")
 		}
+	}else{
+		cli::cli_inform("No new sources to sync.")
+		return(invisible(lib))
 	}
 
 	# Sources not cached yet: all of them the first time, then new papers

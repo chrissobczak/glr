@@ -24,6 +24,12 @@ library(graphical.lit.review)
 ```
 
 How to make an OpenAlex account, get API key and set it so this package can use it ...
+Function or output to notify user when OpenAlex usage is at like 50%? and lower?
+Other progress output ...
 
 BibTeX comments and recommendataions , scripts ...
 
+```r
+# What file does the key need to go in that this doesnt need to be set everytime?
+options(openalexR.apikey = "API Key")
+```

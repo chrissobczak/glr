@@ -14,6 +14,11 @@ glr_app <- function(lib){
         shiny::addResourcePath(prefix = "pdfs", directoryPath = file.path(lib$path, "pdfs"))
         shiny::addResourcePath(prefix = "notes", directoryPath = file.path(lib$path, "notes"))
 
+	# Should style it a tiny bit more - maybe the pdf, doi and openalex links
+	# more separate, maybe vertically listed ...
+	# ability to select a sinlge paper? or maybe mutli select single papers by key
+	# and their neighbors ...
+	# Add "date of oldest" - like filter leading papers for newest
         ui <- shiny::fluidPage(
                 shiny::fluidRow(
                         shiny::column(
@@ -27,6 +32,12 @@ glr_app <- function(lib){
                         ),
                         shiny::column(
                                 width = 9,
+				# Should draw a border around this plot
+				# This plot is also over-representing papers citing
+				# the giant papers .. maybe should normalize somehow?
+				# what are the main objectives when using this plot...
+				# finding leading edge papers with methods I want
+				# What arrangement would help find those the easiest?
                                 visNetwork::visNetworkOutput(outputId = "graph", height = "95vh")
                         )
                 )
